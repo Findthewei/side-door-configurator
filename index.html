@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Side Door 3D Configurator</title>
+  <title>Side Door Configurator - Wix Message Test</title>
   <style>
     :root {
       --bg: #f6f4ef;
@@ -13,8 +13,8 @@
       --line: #ded9cf;
       --accent: #2f4f3a;
       --accent-2: #9b6f43;
+      --ok: #1f7a3a;
       --danger: #9b2c2c;
-      --radius: 18px;
       font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     }
     * { box-sizing: border-box; }
@@ -26,231 +26,142 @@
     }
     .app {
       display: grid;
-      grid-template-columns: minmax(360px, 1fr) 390px;
+      grid-template-columns: minmax(340px, 1fr) 390px;
       gap: 18px;
       min-height: 100vh;
       padding: 18px;
     }
-    .viewer-card, .panel {
+    .viewer, .panel, .debug {
       background: var(--panel);
       border: 1px solid var(--line);
-      border-radius: var(--radius);
+      border-radius: 18px;
       box-shadow: 0 18px 60px rgba(0,0,0,.08);
-      overflow: hidden;
     }
-    .viewer-card {
+    .viewer {
       position: relative;
+      overflow: hidden;
       min-height: 640px;
+      display: grid;
+      place-items: center;
+      background:
+        radial-gradient(circle at 30% 20%, rgba(255,255,255,.9), transparent 34%),
+        linear-gradient(135deg, #f6f4ef, #e8dfd1);
     }
-    #viewer {
-      width: 100%;
-      height: 100%;
-      min-height: 640px;
-      display: block;
-    }
-    .viewer-header {
+    .title-block {
       position: absolute;
       top: 18px;
       left: 18px;
       right: 18px;
-      z-index: 2;
       display: flex;
       justify-content: space-between;
-      align-items: flex-start;
       gap: 12px;
-      pointer-events: none;
+      align-items: flex-start;
+      z-index: 2;
     }
-    .badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 9px 12px;
-      border-radius: 999px;
-      background: rgba(255,255,255,.72);
-      backdrop-filter: blur(10px);
-      border: 1px solid rgba(0,0,0,.08);
-      font-size: 13px;
-      color: var(--muted);
-    }
-    .title-block {
-      background: rgba(255,255,255,.72);
+    .cardlet, .badge {
+      background: rgba(255,255,255,.78);
       backdrop-filter: blur(10px);
       border: 1px solid rgba(0,0,0,.08);
       border-radius: 16px;
       padding: 12px 14px;
-      max-width: 420px;
     }
-    .title-block h1 {
-      margin: 0 0 4px;
-      font-size: 18px;
-      letter-spacing: -.03em;
+    .cardlet h1 { margin: 0 0 4px; font-size: 18px; letter-spacing: -.03em; }
+    .cardlet p { margin: 0; font-size: 13px; color: var(--muted); line-height: 1.35; }
+    .badge { font-size: 13px; color: var(--muted); white-space: nowrap; }
+    .model-wrap {
+      width: min(78%, 720px);
+      height: 430px;
+      display: grid;
+      place-items: end center;
+      perspective: 900px;
+      padding-top: 80px;
     }
-    .title-block p {
-      margin: 0;
-      font-size: 13px;
-      color: var(--muted);
-      line-height: 1.35;
+    .model {
+      position: relative;
+      width: var(--doorW, 300px);
+      height: var(--doorH, 430px);
+      transform: rotateX(5deg) rotateY(-22deg);
+      transform-style: preserve-3d;
+      transition: width .2s ease, height .2s ease;
+    }
+    .post {
+      position: absolute;
+      bottom: 0;
+      width: 20px;
+      height: calc(100% + 42px);
+      background: #3b3b3b;
+      border-radius: 5px;
+      box-shadow: 9px 10px 20px rgba(0,0,0,.18);
+    }
+    .post.left { left: calc(-36px - var(--leftOffset, 0px)); }
+    .post.right { right: calc(-36px - var(--rightOffset, 0px)); }
+    .door {
+      position: absolute;
+      inset: 42px 0 0 0;
+      border: 14px solid var(--finish, #232323);
+      border-radius: 7px;
+      background: rgba(255,255,255,.18);
+      box-shadow: 18px 22px 35px rgba(0,0,0,.20);
+      overflow: hidden;
+    }
+    .slats {
+      position: absolute;
+      inset: 14px;
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 12px;
+    }
+    .slats span { background: var(--finish, #232323); border-radius: 4px; opacity: .92; }
+    .ground {
+      position: absolute;
+      left: 7%; right: 7%; bottom: 52px;
+      height: 1px;
+      box-shadow: 0 0 0 1px #d0c7b8;
+      opacity: .9;
     }
     .panel {
       padding: 18px;
       overflow-y: auto;
       max-height: calc(100vh - 36px);
     }
-    .panel h2 {
-      margin: 0 0 6px;
-      font-size: 21px;
-      letter-spacing: -.035em;
-    }
-    .panel > p {
-      margin: 0 0 16px;
-      color: var(--muted);
-      line-height: 1.45;
-      font-size: 14px;
-    }
-    .group {
-      border-top: 1px solid var(--line);
-      padding: 16px 0;
-    }
+    h2 { margin: 0 0 6px; font-size: 21px; letter-spacing: -.035em; }
+    .panel > p { margin: 0 0 16px; color: var(--muted); line-height: 1.45; font-size: 14px; }
+    .group { border-top: 1px solid var(--line); padding: 16px 0; }
     .group:first-of-type { border-top: 0; padding-top: 6px; }
-    .group-title {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 12px;
-    }
-    .group-title h3 {
-      margin: 0;
-      font-size: 14px;
-      text-transform: uppercase;
-      letter-spacing: .08em;
-      color: #37342f;
-    }
-    .hint {
-      color: var(--muted);
-      font-size: 12px;
-    }
-    label {
-      display: block;
-      font-size: 13px;
-      font-weight: 650;
-      margin-bottom: 6px;
-    }
-    .row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-bottom: 12px;
-    }
+    label { display: block; font-size: 13px; font-weight: 650; margin-bottom: 6px; }
+    .range-line { display: grid; grid-template-columns: 1fr 72px; gap: 12px; align-items: center; margin-bottom: 12px; }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
     input, select, textarea {
-      width: 100%;
-      padding: 11px 12px;
-      border: 1px solid #d5d0c7;
-      border-radius: 12px;
-      font: inherit;
-      background: #fffdf9;
-      color: var(--ink);
-      outline: none;
+      width: 100%; padding: 11px 12px; border: 1px solid #d5d0c7; border-radius: 12px;
+      font: inherit; background: #fffdf9; color: var(--ink); outline: none;
     }
-    input:focus, select:focus, textarea:focus {
-      border-color: var(--accent);
-      box-shadow: 0 0 0 3px rgba(47,79,58,.12);
+    input[type="range"] { padding: 0; accent-color: var(--accent); }
+    .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+    button {
+      border: 0; border-radius: 14px; min-height: 48px; font: inherit; font-weight: 750; cursor: pointer;
     }
-    input[type="range"] {
-      padding: 0;
-      accent-color: var(--accent);
-    }
-    .range-line {
-      display: grid;
-      grid-template-columns: 1fr 70px;
-      gap: 12px;
-      align-items: center;
-      margin-bottom: 12px;
-    }
-    .swatches {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 8px;
-    }
-    .swatch, .style-btn {
-      border: 1px solid #d5d0c7;
-      border-radius: 14px;
-      background: #fffdf9;
-      min-height: 52px;
-      cursor: pointer;
-      padding: 10px;
-      text-align: left;
-      transition: .16s ease;
-    }
-    .swatch.active, .style-btn.active {
-      border-color: var(--accent);
-      box-shadow: 0 0 0 3px rgba(47,79,58,.12);
-    }
-    .dot {
-      display: block;
-      width: 100%;
-      height: 18px;
-      border-radius: 999px;
-      margin-bottom: 7px;
-      border: 1px solid rgba(0,0,0,.12);
-    }
-    .swatch span, .style-btn span {
-      display: block;
-      font-size: 12px;
-      color: var(--muted);
-      line-height: 1.2;
-    }
-    .style-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 8px;
-    }
-    .price-card {
-      background: #f9f5eb;
-      border: 1px solid #e7ddca;
-      border-radius: 16px;
-      padding: 14px;
-      margin: 4px 0 14px;
-    }
-    .price-row {
-      display: flex;
-      justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 7px;
-      font-size: 14px;
-      color: var(--muted);
-    }
-    .price-row.total {
-      margin-top: 10px;
-      padding-top: 10px;
-      border-top: 1px solid #e0d3be;
-      font-size: 22px;
-      color: var(--ink);
-      font-weight: 800;
-      letter-spacing: -.03em;
-    }
-    .actions {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-    button.primary, button.secondary {
-      border: 0;
-      border-radius: 14px;
-      min-height: 48px;
-      font: inherit;
-      font-weight: 750;
-      cursor: pointer;
-    }
-    button.primary { background: var(--accent); color: white; }
-    button.secondary { background: #ebe5d9; color: #23211e; }
-    button.primary:hover, button.secondary:hover { filter: brightness(.98); transform: translateY(-1px); }
-    .notice {
+    .primary { background: var(--accent); color: white; }
+    .secondary { background: #ebe5d9; color: #23211e; }
+    .debug {
       margin-top: 12px;
+      padding: 12px;
       font-size: 12px;
       color: var(--muted);
       line-height: 1.45;
+      background: #fbfaf7;
     }
-    .warning { color: var(--danger); }
+    .debug strong { color: var(--ink); }
+    #statusLine { color: var(--ok); font-weight: 800; }
+    pre {
+      margin: 8px 0 0;
+      white-space: pre-wrap;
+      word-break: break-word;
+      background: #f0ece4;
+      border-radius: 12px;
+      padding: 10px;
+      max-height: 180px;
+      overflow: auto;
+    }
     .toast {
       position: fixed;
       bottom: 18px;
@@ -258,43 +169,48 @@
       transform: translateX(-50%);
       background: #171717;
       color: white;
-      padding: 11px 14px;
+      padding: 12px 16px;
       border-radius: 999px;
-      font-size: 13px;
+      font-size: 14px;
       opacity: 0;
       pointer-events: none;
       transition: .2s ease;
-      z-index: 50;
+      z-index: 9999;
     }
     .toast.show { opacity: 1; }
     @media (max-width: 900px) {
       .app { grid-template-columns: 1fr; }
-      .viewer-card { min-height: 480px; }
-      #viewer { min-height: 480px; }
+      .viewer { min-height: 520px; }
       .panel { max-height: none; }
-      .viewer-header { flex-direction: column; }
+      .title-block { flex-direction: column; }
     }
   </style>
 </head>
 <body>
   <main class="app">
-    <section class="viewer-card">
-      <canvas id="viewer"></canvas>
-      <div class="viewer-header">
-        <div class="title-block">
+    <section class="viewer">
+      <div class="title-block">
+        <div class="cardlet">
           <h1>Custom Side Door Planner</h1>
-          <p>Adjust size, post location, style, and material. The model updates in real time.</p>
+          <p>TEST VERSION: no Three.js. This page is only for testing button clicks and Wix iframe messaging.</p>
         </div>
-        <div class="badge" id="dimensionBadge">36&quot; W × 72&quot; H</div>
+        <div class="badge" id="dimensionBadge">42&quot; W × 72&quot; H</div>
+      </div>
+      <div class="model-wrap">
+        <div class="ground"></div>
+        <div class="model" id="model">
+          <div class="post left"></div>
+          <div class="post right"></div>
+          <div class="door"><div class="slats"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div></div>
+        </div>
       </div>
     </section>
 
     <aside class="panel">
       <h2>Configure your side door</h2>
-      <p>This is a starter MVP for Wix Studio. Replace materials, pricing, and order fields with your real product rules.</p>
+      <p>This file is a debug/test version. If this button works in Wix, your iframe connection is fine.</p>
 
       <div class="group">
-        <div class="group-title"><h3>Dimensions</h3><span class="hint">inch</span></div>
         <label for="width">Door width</label>
         <div class="range-line">
           <input id="width" type="range" min="24" max="96" value="42" step="1" />
@@ -318,394 +234,198 @@
       </div>
 
       <div class="group">
-        <div class="group-title"><h3>Style</h3><span class="hint">visual pattern</span></div>
-        <div class="style-grid" id="styleGrid">
-          <button class="style-btn active" data-style="vertical"><strong>Vertical slats</strong><span>Modern open rhythm</span></button>
-          <button class="style-btn" data-style="solid"><strong>Solid panel</strong><span>More privacy</span></button>
-          <button class="style-btn" data-style="diagonal"><strong>Diagonal brace</strong><span>Craft / garden feel</span></button>
-          <button class="style-btn" data-style="perforated"><strong>Perforated</strong><span>Lightweight metal look</span></button>
-        </div>
-      </div>
-
-      <div class="group">
-        <div class="group-title"><h3>Material</h3><span class="hint">finish</span></div>
-        <select id="material">
-          <option value="powder_steel">Powder-coated steel</option>
-          <option value="aluminum">Aluminum</option>
-          <option value="composite_wood">Composite wood</option>
-          <option value="corten">Corten steel look</option>
-        </select>
-        <div class="swatches" id="finishGrid" style="margin-top:12px;">
-          <button class="swatch active" data-color="#232323"><i class="dot" style="background:#232323"></i><span>Matte black</span></button>
-          <button class="swatch" data-color="#6f766e"><i class="dot" style="background:#6f766e"></i><span>Warm gray</span></button>
-          <button class="swatch" data-color="#9b6f43"><i class="dot" style="background:#9b6f43"></i><span>Bronze</span></button>
-          <button class="swatch" data-color="#b96532"><i class="dot" style="background:#b96532"></i><span>Corten</span></button>
-        </div>
-      </div>
-
-      <div class="group">
-        <div class="group-title"><h3>Hardware</h3><span class="hint">order data</span></div>
         <div class="row">
           <div>
-            <label for="hingeSide">Hinge side</label>
-            <select id="hingeSide">
-              <option value="left">Left</option>
-              <option value="right">Right</option>
+            <label for="material">Material</label>
+            <select id="material">
+              <option value="powder_steel">Powder-coated steel</option>
+              <option value="aluminum">Aluminum</option>
+              <option value="composite_wood">Composite wood</option>
+              <option value="corten">Corten steel look</option>
             </select>
           </div>
           <div>
-            <label for="swing">Swing</label>
-            <select id="swing">
-              <option value="in">In-swing</option>
-              <option value="out">Out-swing</option>
+            <label for="finishColor">Finish</label>
+            <select id="finishColor">
+              <option value="#232323">Matte black</option>
+              <option value="#6f766e">Warm gray</option>
+              <option value="#9b6f43">Bronze</option>
+              <option value="#b96532">Corten</option>
             </select>
           </div>
         </div>
         <label for="notes">Project notes</label>
-        <textarea id="notes" rows="3" placeholder="Example: existing wall on left, roof column on right, keep same height as fence..."></textarea>
+        <textarea id="notes" rows="3" placeholder="Example: existing wall on left, roof column on right..."></textarea>
       </div>
 
       <div class="group">
-        <div class="group-title"><h3>Estimate</h3><span class="hint">placeholder</span></div>
-        <div class="price-card">
-          <div class="price-row"><span>Base door</span><strong id="basePrice">$0</strong></div>
-          <div class="price-row"><span>Size adjustment</span><strong id="sizePrice">$0</strong></div>
-          <div class="price-row"><span>Material / style</span><strong id="optionPrice">$0</strong></div>
-          <div class="price-row total"><span>Est.</span><strong id="totalPrice">$0</strong></div>
-        </div>
         <div class="actions">
-          <button class="secondary" id="downloadBtn">Download JSON</button>
-          <button class="primary" id="quoteBtn">Request quote</button>
+          <button class="secondary" id="downloadBtn" type="button">Download JSON</button>
+          <button class="primary" id="quoteBtn" type="button">Request quote</button>
         </div>
-        <p class="notice">For production use, validate all dimensions on the backend. For fire-area products, show only tested assemblies and approved documentation, not just material names.</p>
+        <div class="debug">
+          <div><strong>Status:</strong> <span id="statusLine">Page loaded. Waiting for button click.</span></div>
+          <div><strong>Last action:</strong> <span id="lastAction">None</span></div>
+          <pre id="debugOutput">No message sent yet.</pre>
+        </div>
       </div>
     </aside>
   </main>
-  <div class="toast" id="toast">Configuration sent to Wix page</div>
 
-  <script type="module">
-    import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.165.0/build/three.module.js';
-    import { OrbitControls } from 'https://cdn.jsdelivr.net/npm/three@0.165.0/examples/jsm/controls/OrbitControls.js';
+  <div class="toast" id="toast">Request quote clicked. Message sent to Wix parent.</div>
 
-    const state = {
-      width: 42,
-      height: 72,
-      leftPost: 0,
-      rightPost: 0,
-      style: 'vertical',
-      material: 'powder_steel',
-      finishColor: '#232323',
-      hingeSide: 'left',
-      swing: 'in',
-      notes: ''
-    };
+  <script>
+    (function () {
+      console.log('✅ TEST index.html loaded at', new Date().toISOString());
 
-    const materialMultipliers = {
-      powder_steel: 1.00,
-      aluminum: 1.18,
-      composite_wood: 1.08,
-      corten: 1.25
-    };
-    const styleAdders = {
-      vertical: 0,
-      solid: 120,
-      diagonal: 180,
-      perforated: 260
-    };
+      const state = {
+        width: 42,
+        height: 72,
+        leftPost: 0,
+        rightPost: 0,
+        material: 'powder_steel',
+        finishColor: '#232323',
+        notes: ''
+      };
 
-    const canvas = document.getElementById('viewer');
-    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, preserveDrawingBuffer: true });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    renderer.shadowMap.enabled = true;
+      const $ = (id) => document.getElementById(id);
 
-    const scene = new THREE.Scene();
-    scene.background = new THREE.Color('#f6f4ef');
+      function money(n) { return '$' + Math.round(n).toLocaleString(); }
 
-    const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 1000);
-    camera.position.set(72, 54, 92);
+      function calculatePrice() {
+        const base = 780;
+        const area = state.width * state.height / 144;
+        const sizePrice = Math.max(0, area - 18) * 22;
+        const materialMultiplier = {
+          powder_steel: 1,
+          aluminum: 1.18,
+          composite_wood: 1.08,
+          corten: 1.25
+        }[state.material] || 1;
+        const total = (base + sizePrice) * materialMultiplier * 1.0875;
+        return { base, sizePrice, total };
+      }
 
-    const controls = new OrbitControls(camera, renderer.domElement);
-    controls.enableDamping = true;
-    controls.target.set(0, 34, 0);
-    controls.minDistance = 50;
-    controls.maxDistance = 220;
+      function getConfig() {
+        return {
+          productType: 'custom-side-door',
+          testMode: true,
+          dimensions: {
+            widthIn: state.width,
+            heightIn: state.height,
+            leftPostOffsetIn: state.leftPost,
+            rightPostOffsetIn: state.rightPost
+          },
+          material: state.material,
+          finishColor: state.finishColor,
+          notes: state.notes,
+          estimate: calculatePrice(),
+          generatedAt: new Date().toISOString(),
+          userAgent: navigator.userAgent
+        };
+      }
 
-    const ambient = new THREE.HemisphereLight(0xffffff, 0xb9aa96, 1.8);
-    scene.add(ambient);
+      function updateUI() {
+        $('dimensionBadge').textContent = `${state.width}" W × ${state.height}" H`;
+        const model = $('model');
+        model.style.setProperty('--doorW', Math.max(220, state.width * 5.8) + 'px');
+        model.style.setProperty('--doorH', Math.max(300, state.height * 5.2) + 'px');
+        model.style.setProperty('--leftOffset', state.leftPost * 2.2 + 'px');
+        model.style.setProperty('--rightOffset', state.rightPost * 2.2 + 'px');
+        model.style.setProperty('--finish', state.finishColor);
+      }
 
-    const sun = new THREE.DirectionalLight(0xffffff, 2.8);
-    sun.position.set(60, 110, 70);
-    sun.castShadow = true;
-    sun.shadow.mapSize.width = 2048;
-    sun.shadow.mapSize.height = 2048;
-    scene.add(sun);
+      function showToast(message) {
+        const toast = $('toast');
+        toast.textContent = message;
+        toast.classList.add('show');
+        setTimeout(() => toast.classList.remove('show'), 2600);
+      }
 
-    const ground = new THREE.Mesh(
-      new THREE.PlaneGeometry(260, 180),
-      new THREE.MeshStandardMaterial({ color: '#e4ded1', roughness: .92 })
-    );
-    ground.rotation.x = -Math.PI / 2;
-    ground.position.y = -0.05;
-    ground.receiveShadow = true;
-    scene.add(ground);
+      function setDebug(action, data) {
+        $('statusLine').textContent = 'Working. Button click detected.';
+        $('lastAction').textContent = action;
+        $('debugOutput').textContent = JSON.stringify(data, null, 2);
+      }
 
-    const grid = new THREE.GridHelper(180, 18, '#c7beb0', '#d9d1c5');
-    grid.material.opacity = .45;
-    grid.material.transparent = true;
-    scene.add(grid);
+      function postToWix() {
+        const data = {
+          type: 'SIDE_DOOR_CONFIG_SUBMIT',
+          payload: getConfig(),
+          source: 'side-door-test-index-html'
+        };
 
-    let modelGroup = new THREE.Group();
-    scene.add(modelGroup);
+        console.log('✅ Request quote button clicked. Sending message:', data);
+        setDebug('Request quote clicked; postMessage sent to parent window.', data);
+        showToast('Request quote clicked. Message sent to Wix parent.');
 
-    function inches(n) { return `${Math.round(n)}\"`; }
-    function money(n) { return `$${Math.round(n).toLocaleString()}`; }
+        // The alert is intentional for testing. Remove it after the Wix connection works.
+        alert('Request quote button clicked. Now check Wix Developer Console.');
 
-    function makeMat(color, roughness = .62, metalness = .15) {
-      return new THREE.MeshStandardMaterial({ color, roughness, metalness });
-    }
+        if (window.parent) {
+          window.parent.postMessage(data, '*');
+        }
 
-    function box(w, h, d, x, y, z, mat, name = '') {
-      const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
-      mesh.position.set(x, y + h / 2, z);
-      mesh.castShadow = true;
-      mesh.receiveShadow = true;
-      mesh.name = name;
-      modelGroup.add(mesh);
-      return mesh;
-    }
+        // Also dispatch an internal browser event for debugging.
+        window.dispatchEvent(new CustomEvent('side-door-config-submit', { detail: data }));
+      }
 
-    function cylinder(radius, depth, x, y, z, mat) {
-      const mesh = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius, depth, 32), mat);
-      mesh.rotation.z = Math.PI / 2;
-      mesh.position.set(x, y, z);
-      mesh.castShadow = true;
-      mesh.receiveShadow = true;
-      modelGroup.add(mesh);
-      return mesh;
-    }
+      function downloadJson() {
+        const data = getConfig();
+        console.log('✅ Download JSON clicked:', data);
+        setDebug('Download JSON clicked.', data);
+        showToast('JSON download started.');
+        const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'side-door-configuration-test.json';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+      }
 
-    function clearGroup(group) {
-      group.traverse(obj => {
-        if (obj.geometry) obj.geometry.dispose();
-        if (obj.material) obj.material.dispose();
+      function bindRange(id, key) {
+        const range = $(id);
+        const number = $(id + 'Number');
+        function sync(value) {
+          const min = Number(range.min);
+          const max = Number(range.max);
+          const clamped = Math.min(max, Math.max(min, Number(value) || min));
+          state[key] = clamped;
+          range.value = clamped;
+          number.value = clamped;
+          updateUI();
+        }
+        range.addEventListener('input', (e) => sync(e.target.value));
+        number.addEventListener('change', (e) => sync(e.target.value));
+      }
+
+      bindRange('width', 'width');
+      bindRange('height', 'height');
+
+      ['leftPost', 'rightPost'].forEach((id) => {
+        $(id).addEventListener('change', (e) => {
+          state[id] = Math.max(0, Math.min(24, Number(e.target.value) || 0));
+          e.target.value = state[id];
+          updateUI();
+        });
       });
-      scene.remove(group);
-    }
 
-    function rebuildModel() {
-      clearGroup(modelGroup);
-      modelGroup = new THREE.Group();
-      scene.add(modelGroup);
+      ['material', 'finishColor', 'notes'].forEach((id) => {
+        $(id).addEventListener(id === 'notes' ? 'input' : 'change', (e) => {
+          state[id] = e.target.value;
+          updateUI();
+        });
+      });
 
-      const w = state.width;
-      const h = state.height;
-      const d = 2.5;
-      const postH = h + 10;
-      const postW = 4;
-      const frame = makeMat(state.finishColor, .58, state.material === 'composite_wood' ? .02 : .22);
-      const panel = makeMat(state.material === 'composite_wood' ? '#8a6a4f' : state.finishColor, .68, state.material === 'composite_wood' ? .02 : .12);
-      const dark = makeMat('#161616', .7, .3);
-      const hingeMat = makeMat('#111111', .45, .45);
+      $('quoteBtn').addEventListener('click', postToWix);
+      $('downloadBtn').addEventListener('click', downloadJson);
 
-      const leftPostX = -w / 2 - postW / 2 - state.leftPost;
-      const rightPostX = w / 2 + postW / 2 + state.rightPost;
-
-      box(postW, postH, 4.5, leftPostX, 0, 0, frame, 'left post');
-      box(postW, postH, 4.5, rightPostX, 0, 0, frame, 'right post');
-
-      // Door frame
-      const rail = 2.4;
-      box(w, rail, d, 0, 0, 0, frame, 'bottom rail');
-      box(w, rail, d, 0, h - rail, 0, frame, 'top rail');
-      box(rail, h, d, -w / 2 + rail / 2, 0, 0, frame, 'left stile');
-      box(rail, h, d, w / 2 - rail / 2, 0, 0, frame, 'right stile');
-
-      const innerW = w - rail * 3.2;
-      const innerH = h - rail * 3.2;
-      const innerY = rail * 1.6;
-      if (state.style === 'solid') {
-        box(innerW, innerH, 1.35, 0, innerY, .05, panel, 'solid panel');
-      }
-      if (state.style === 'vertical') {
-        const slatCount = Math.max(4, Math.floor(innerW / 4.5));
-        const gap = innerW / slatCount;
-        for (let i = 0; i < slatCount; i++) {
-          const x = -innerW / 2 + gap * i + gap / 2;
-          box(Math.max(1.1, gap * .44), innerH, 1.4, x, innerY, .05, panel, 'vertical slat');
-        }
-      }
-      if (state.style === 'diagonal') {
-        box(innerW, innerH, 1.05, 0, innerY, .02, makeMat('#f2ede4', .86, .0), 'light backing');
-        const brace = box(Math.sqrt(innerW * innerW + innerH * innerH), 2.3, 1.6, 0, innerY + innerH / 2 - 1.2, .12, panel, 'diagonal brace');
-        brace.rotation.z = Math.atan2(innerH, innerW);
-        const brace2 = box(Math.sqrt(innerW * innerW + innerH * innerH), 2.3, 1.6, 0, innerY + innerH / 2 - 1.2, .18, panel, 'diagonal brace');
-        brace2.rotation.z = -Math.atan2(innerH, innerW);
-      }
-      if (state.style === 'perforated') {
-        box(innerW, innerH, 1.1, 0, innerY, .02, panel, 'perforated plate');
-        const holeMat = makeMat('#f6f4ef', .9, 0);
-        const cols = Math.max(4, Math.floor(innerW / 7));
-        const rows = Math.max(5, Math.floor(innerH / 7));
-        for (let i = 0; i < cols; i++) {
-          for (let j = 0; j < rows; j++) {
-            if ((i + j) % 2 === 0) {
-              const x = -innerW / 2 + (i + .5) * innerW / cols;
-              const y = innerY + (j + .5) * innerH / rows;
-              cylinder(1.3, .22, x, y, .68, holeMat);
-            }
-          }
-        }
-      }
-
-      // Hinges and latch
-      const hingeX = state.hingeSide === 'left' ? -w / 2 - .55 : w / 2 + .55;
-      const latchX = state.hingeSide === 'left' ? w / 2 - 5 : -w / 2 + 5;
-      box(1.4, 7, 1.2, hingeX, h * .24, 2.2, hingeMat, 'hinge low');
-      box(1.4, 7, 1.2, hingeX, h * .72, 2.2, hingeMat, 'hinge high');
-      box(2.8, 1.6, 1.2, latchX, h * .52, 2.25, dark, 'latch');
-
-      // Simple wall/column placeholders to explain post offsets
-      const wallMat = makeMat('#d8d0c3', .88, 0);
-      box(3, h + 20, 8, leftPostX - 9, 0, -4, wallMat, 'left context wall');
-      box(3, h + 20, 8, rightPostX + 9, 0, -4, wallMat, 'right context column');
-
-      controls.target.set(0, h * .48, 0);
-      camera.position.set(w * 1.0, h * .72, Math.max(85, w * 1.2));
       updateUI();
-    }
-
-    function calculatePrice() {
-      const base = 780;
-      const area = state.width * state.height / 144;
-      const sizePrice = Math.max(0, area - 18) * 22;
-      const optionPrice = styleAdders[state.style] + (materialMultipliers[state.material] - 1) * (base + sizePrice);
-      const total = (base + sizePrice + optionPrice) * 1.0875;
-      return { base, sizePrice, optionPrice, total };
-    }
-
-    function getConfig() {
-      const price = calculatePrice();
-      return {
-        productType: 'custom-side-door',
-        dimensions: {
-          widthIn: state.width,
-          heightIn: state.height,
-          leftPostOffsetIn: state.leftPost,
-          rightPostOffsetIn: state.rightPost
-        },
-        style: state.style,
-        material: state.material,
-        finishColor: state.finishColor,
-        hardware: {
-          hingeSide: state.hingeSide,
-          swing: state.swing
-        },
-        notes: state.notes,
-        estimate: price,
-        generatedAt: new Date().toISOString()
-      };
-    }
-
-    function updateUI() {
-      document.getElementById('dimensionBadge').textContent = `${inches(state.width)} W × ${inches(state.height)} H`;
-      document.getElementById('basePrice').textContent = money(calculatePrice().base);
-      document.getElementById('sizePrice').textContent = money(calculatePrice().sizePrice);
-      document.getElementById('optionPrice').textContent = money(calculatePrice().optionPrice);
-      document.getElementById('totalPrice').textContent = money(calculatePrice().total);
-    }
-
-    function bindRange(id, key) {
-      const range = document.getElementById(id);
-      const number = document.getElementById(id + 'Number');
-      const sync = val => {
-        const min = Number(range.min);
-        const max = Number(range.max);
-        const clamped = Math.min(max, Math.max(min, Number(val) || min));
-        state[key] = clamped;
-        range.value = clamped;
-        number.value = clamped;
-        rebuildModel();
-      };
-      range.addEventListener('input', e => sync(e.target.value));
-      number.addEventListener('change', e => sync(e.target.value));
-    }
-
-    bindRange('width', 'width');
-    bindRange('height', 'height');
-
-    ['leftPost', 'rightPost'].forEach(id => {
-      document.getElementById(id).addEventListener('change', e => {
-        state[id] = Math.max(0, Math.min(24, Number(e.target.value) || 0));
-        e.target.value = state[id];
-        rebuildModel();
-      });
-    });
-
-    document.getElementById('styleGrid').addEventListener('click', e => {
-      const btn = e.target.closest('[data-style]');
-      if (!btn) return;
-      state.style = btn.dataset.style;
-      document.querySelectorAll('[data-style]').forEach(b => b.classList.toggle('active', b === btn));
-      rebuildModel();
-    });
-
-    document.getElementById('finishGrid').addEventListener('click', e => {
-      const btn = e.target.closest('[data-color]');
-      if (!btn) return;
-      state.finishColor = btn.dataset.color;
-      document.querySelectorAll('[data-color]').forEach(b => b.classList.toggle('active', b === btn));
-      rebuildModel();
-    });
-
-    ['material', 'hingeSide', 'swing', 'notes'].forEach(id => {
-      document.getElementById(id).addEventListener(id === 'notes' ? 'input' : 'change', e => {
-        state[id] = e.target.value;
-        rebuildModel();
-      });
-    });
-
-    function screenshot() {
-      renderer.render(scene, camera);
-      return renderer.domElement.toDataURL('image/png');
-    }
-
-    document.getElementById('downloadBtn').addEventListener('click', () => {
-      const blob = new Blob([JSON.stringify(getConfig(), null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = 'side-door-configuration.json';
-      a.click();
-      URL.revokeObjectURL(url);
-    });
-
-    document.getElementById('quoteBtn').addEventListener('click', () => {
-      const data = { type: 'SIDE_DOOR_CONFIG_SUBMIT', payload: getConfig(), screenshot: screenshot() };
-      window.parent?.postMessage(data, '*');
-      window.dispatchEvent(new CustomEvent('side-door-config-submit', { detail: data }));
-      const toast = document.getElementById('toast');
-      toast.classList.add('show');
-      setTimeout(() => toast.classList.remove('show'), 1800);
-      console.log('Side door configuration', data);
-    });
-
-    function resize() {
-      const rect = canvas.parentElement.getBoundingClientRect();
-      renderer.setSize(rect.width, rect.height, false);
-      camera.aspect = rect.width / rect.height;
-      camera.updateProjectionMatrix();
-    }
-
-    window.addEventListener('resize', resize);
-    resize();
-    rebuildModel();
-
-    function animate() {
-      controls.update();
-      renderer.render(scene, camera);
-      requestAnimationFrame(animate);
-    }
-    animate();
+      setDebug('Page loaded successfully.', getConfig());
+    })();
   </script>
 </body>
 </html>
